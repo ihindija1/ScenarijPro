@@ -1,5 +1,9 @@
 # ScenarijPro
 
+[Open the live demo](https://scenarijpro-production.up.railway.app)
+
+The online demo uses a shared database for sample scenarios. Use example text when trying the editor.
+
 A full-stack collaborative screenwriting application. ScenarijPro lets users create and edit structured screenplays while protecting concurrent changes through line-level and character-level locking.
 
 ## Features
