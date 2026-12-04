@@ -5,11 +5,8 @@ console.log("USING DB STORAGE FILE:", __filename);
 
 
 async function ensureData() {
-  // POSTAVKA spirale 4:
-  await sequelize.sync({ force: true });
-
-
- // SEED kao u Spirali 3 (da testovi mogu odmah lock/update bez POST /api/scenarios)
+  await sequelize.sync();
+  if (await Scenario.count() > 0) return;
   const title = "Seed scenario";
   const content = [];
 
@@ -22,19 +19,17 @@ async function ensureData() {
     });
   }
 
-  const scn = await Scenario.create({
-    title,
-    initialSnapshot: JSON.stringify({ title, content })
-  });
+  await sequelize.transaction(async transaction => {
+    const scn = await Scenario.create({
+      title,
+      initialSnapshot: JSON.stringify({ title, content })
+    }, { transaction });
 
-  await Line.bulkCreate(
-    content.map(l => ({
-      scenarioId: scn.id, // ovo će biti 1 jer je baza prazna nakon force:true
-      lineId: l.lineId,
-      nextLineId: l.nextLineId,
-      text: l.text
-    }))
-  );
+    await Line.bulkCreate(
+      content.map(l => ({ scenarioId: scn.id, ...l })),
+      { transaction }
+    );
+  });
 
   // Deltas i Checkpoints mogu ostati prazni — testovi to ne zahtijevaju.
 }

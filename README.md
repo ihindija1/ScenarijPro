@@ -48,7 +48,7 @@ ScenarijPro/
 - Docker
 - Docker Compose
 
-Build and start the application and MySQL database:
+Set `SCENARIJ_DB_PASSWORD` to a new local password in your shell or an untracked `.env` file. Then build and start the application and MySQL database:
 
 ```bash
 docker compose up --build
@@ -67,7 +67,7 @@ Add `-v` only when you also want to remove the local database volume.
 ## Run without Docker
 
 1. Start a MySQL database named `wt26`.
-2. Update the Sequelize connection in `backend/db.js` for your local environment.
+2. Set `MYSQL_URL`, or set `DB_HOST`, `DB_USER` and `DB_PASSWORD`. `DB_NAME` and `DB_PORT` default to `wt26` and `3306`.
 3. Install dependencies and start the server:
 
 ```bash
@@ -102,7 +102,7 @@ The tests cover locking conflicts, automatic line wrapping, character renaming, 
 ## Current limitations
 
 - Locks are stored in memory and are reset when the server restarts.
-- The development database configuration is currently defined in code and should be moved to environment variables before production use.
+- For a hosted demo, use one application instance and a dedicated MySQL database with sample data. Set `MYSQL_URL` in the hosting service and use the platform-provided `PORT`.
 - Authentication and multi-instance lock coordination are outside the current project scope.
 
 ## What this project demonstrates

@@ -1,31 +1,31 @@
-version: '2'
 services:
+  mysql-db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: wt26
+      MYSQL_USER: scenarij
+      MYSQL_PASSWORD: ${SCENARIJ_DB_PASSWORD:?Set SCENARIJ_DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" --password=\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
- mysql-db:
-  image: mysql:latest
-  container_name: mysql-db
-  networks:
-   - arm-mreza
-  environment:
-   - MYSQL_ROOT_PASSWORD=password
-   - MYSQL_DATABASE=wt26
+  wtapp26:
+    build: .
+    environment:
+      DB_HOST: mysql-db
+      DB_NAME: wt26
+      DB_USER: scenarij
+      DB_PASSWORD: ${SCENARIJ_DB_PASSWORD:?Set SCENARIJ_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
 
- wtapp26:
-  build: .
-  image: ihindija1/arm-zadaca:latest
-  container_name: wt26app
-  ports:
-   - "3000:3000"
-  networks:
-   - arm-mreza
-  depends_on:
-   - mysql-db
-  deploy:
-   restart_policy:
-    condition: on-failure
-    max_attempts: 10
-
-networks:
- arm-mreza:
-  name: arm-mreza
-  driver: bridge
+volumes:
+  mysql-data:
