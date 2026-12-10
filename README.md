@@ -2,19 +2,19 @@
 
 [Open the live demo](https://scenarijpro-production.up.railway.app)
 
-The online demo uses a shared database for sample scenarios. Use example text when trying the editor.
+Railway deploys the [`portfolio-demo` branch](https://github.com/ihindija1/ScenarijPro/tree/portfolio-demo). That branch uses the same editor and API, with hosting-specific database settings and startup behavior that preserves saved scenarios. The live demo uses a shared MySQL database with sample data, so use example text when trying it.
 
 A full-stack collaborative screenwriting application. ScenarijPro lets users create and edit structured screenplays while protecting concurrent changes through line-level and character-level locking.
 
 ## Features
 
-- Create, list, open, and delete screenplay projects
+- Create a screenplay from the Projects page and open an existing one by ID in the editor. The example cards on the Projects page are static.
 - Edit a screenplay as an ordered set of linked lines
 - Lock individual lines while a user is editing them
 - Lock and rename characters consistently across a screenplay
 - Automatically wrap long text into screenplay lines
 - Track changes as deltas
-- Create checkpoints and restore an earlier screenplay state
+- Create checkpoints and retrieve a reconstructed version of the screenplay at a checkpoint through the API
 - Serve the frontend and REST API from the same Express application
 - Persist scenarios, lines, deltas, and checkpoints in MySQL
 
@@ -47,6 +47,8 @@ ScenarijPro/
 
 ## Getting started with Docker
 
+The commands in this section apply to the original local setup on `main`. Use a disposable database with this setup because the application recreates its tables on startup. To run the `portfolio-demo` branch locally with Docker, set `SCENARIJ_DB_PASSWORD` in your shell or in an untracked `.env` file before running Compose. The Railway deployment uses `MYSQL_URL`.
+
 ### Prerequisites
 
 - Docker
@@ -58,7 +60,7 @@ Build and start the application and MySQL database:
 docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The default page is the project list.
+Open [http://localhost:3000](http://localhost:3000) and choose **Novi projekat** to open a new screenplay in the editor.
 
 Stop the services with:
 
@@ -82,14 +84,14 @@ node server.js
 
 ## Testing
 
-The API tests expect the application to be running on port `3000`.
+The API tests expect a local application on port `3000` with the sample scenario. Run them against a disposable local database because they modify that scenario.
 
 ```bash
 npm install
 npx mocha testovi/testS3.js
 ```
 
-The tests cover locking conflicts, automatic line wrapping, character renaming, delta retrieval, checkpoints, and restoration.
+The tests cover lock handoffs and conflicts, automatic line wrapping, character renaming, and retrieving deltas after a timestamp.
 
 ## Main API areas
 
@@ -106,7 +108,7 @@ The tests cover locking conflicts, automatic line wrapping, character renaming, 
 ## Current limitations
 
 - Locks are stored in memory and are reset when the server restarts.
-- The development database configuration is currently defined in code and should be moved to environment variables before production use.
+- The original local setup on `main` defines its database connection in code. The hosted demo reads its connection from an environment variable.
 - Authentication and multi-instance lock coordination are outside the current project scope.
 
 ## What this project demonstrates
