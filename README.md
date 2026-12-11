@@ -2,21 +2,15 @@
 
 [Open the live demo](https://scenarijpro-production.up.railway.app)
 
-Railway deploys the [`portfolio-demo` branch](https://github.com/ihindija1/ScenarijPro/tree/portfolio-demo). That branch uses the same editor and API, with hosting-specific database settings and startup behavior that preserves saved scenarios. The live demo uses a shared MySQL database with sample data, so use example text when trying it.
+ScenarijPro is a collaborative screenplay editor. Users can lock individual lines while editing and lock a character while renaming it throughout the screenplay.
 
-A full-stack collaborative screenwriting application. ScenarijPro lets users create and edit structured screenplays while protecting concurrent changes through line-level and character-level locking.
+Railway runs the [`portfolio-demo` branch](https://github.com/ihindija1/ScenarijPro/tree/portfolio-demo) and preserves saved screenplays in a shared MySQL database. Use sample text when trying the demo.
 
 ## Features
 
 - Create a screenplay from the Projects page and open an existing one by ID in the editor. The example cards on the Projects page are static.
-- Edit a screenplay as an ordered set of linked lines
-- Lock individual lines while a user is editing them
-- Lock and rename characters consistently across a screenplay
-- Automatically wrap long text into screenplay lines
-- Track changes as deltas
-- Create checkpoints and retrieve a reconstructed version of the screenplay at a checkpoint through the API
-- Serve the frontend and REST API from the same Express application
-- Persist scenarios, lines, deltas, and checkpoints in MySQL
+- Wrap long text into screenplay lines automatically.
+- Record changes as deltas and reconstruct earlier versions from checkpoints through the API.
 
 ## Tech stack
 
@@ -93,28 +87,7 @@ npx mocha testovi/testS3.js
 
 The tests cover lock handoffs and conflicts, automatic line wrapping, character renaming, and retrieving deltas after a timestamp.
 
-## Main API areas
-
-- `POST /api/scenarios` - create a screenplay
-- `GET /api/scenarios/:id` - retrieve ordered screenplay content
-- `POST /api/scenarios/:id/lines/:lineId/lock` - acquire a line lock
-- `PUT /api/scenarios/:id/lines/:lineId` - update a locked line
-- `POST /api/scenarios/:id/characters/lock` - acquire a character lock
-- `POST /api/scenarios/:id/characters/update` - rename a character
-- `GET /api/scenarios/:id/deltas` - retrieve changes after a timestamp
-- `POST /api/scenarios/:id/checkpoint` - create a checkpoint
-- `GET /api/scenarios/:id/restore/:checkpointId` - reconstruct an earlier state
-
 ## Current limitations
 
 - Locks are stored in memory and are reset when the server restarts.
-- The original local setup on `main` defines its database connection in code. The hosted demo reads its connection from an environment variable.
 - Authentication and multi-instance lock coordination are outside the current project scope.
-
-## What this project demonstrates
-
-- Designing a REST API for collaborative editing
-- Handling concurrency conflicts with explicit locking
-- Modeling version history with deltas and checkpoints
-- Integrating Express, Sequelize, and MySQL
-- Containerizing a multi-service application with Docker Compose
